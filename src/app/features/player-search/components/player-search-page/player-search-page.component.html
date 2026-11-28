@@ -7,7 +7,22 @@
            #searchInput
            [value]="query()"
            (input)="changeSearchQuery(searchInput.value)"/>
+    @if (isAuthenticated()) {
+      <button class="load-more-button add-player-button" type="button"
+              [attr.aria-expanded]="showImport()" aria-controls="player-import"
+              (click)="showImport.set(!showImport())">
+        Add player
+      </button>
+    }
   </div>
+  @if (isAuthenticated()) {
+    <tq-player-import-form id="player-import" class="player-import"
+                           [hidden]="!showImport()"
+                           [busy]="importBusy()"
+                           [result]="importResult()"
+                           [error]="importError()"
+                           (requestImport)="addPlayer($event)"/>
+  }
 
   <div class="search-results">
     @for (player of loadedPlayers(); track player.id) {
