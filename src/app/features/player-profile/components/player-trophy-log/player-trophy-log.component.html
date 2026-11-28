@@ -1,0 +1,28 @@
+<section class="profile-section" aria-label="Earned trophies" [attr.aria-busy]="trophies.resource.isLoading()">
+  @for (group of groups(); track group.id) {
+    <section class="trophy-group" [attr.aria-labelledby]="'trophy-group-' + group.id">
+      <h2 class="trophy-group-title" [id]="'trophy-group-' + group.id">
+        <a [routerLink]="['/suite', group.suiteId]" [queryParams]="{playerId: playerId()}">{{ group.suiteTitle }}</a>
+      </h2>
+      <div class="profile-list">
+        @for (trophy of group.trophies; track trophy.trophyId) {
+          <tq-player-trophy-card [trophy]="trophy"/>
+        }
+      </div>
+    </section>
+  }
+  @if (trophies.resource.isLoading()) {
+    <tq-spinner/>
+  } @else if (trophies.resource.error()) {
+    <p class="profile-error" role="alert">Failed to load trophies. Please try again.</p>
+  } @else if (trophies.items().length === 0) {
+    <p class="profile-empty">No earned trophies yet.</p>
+  }
+  @if (trophies.hasMore() || trophies.resource.error()) {
+    <button class="profile-action" type="button" [disabled]="trophies.resource.isLoading()"
+            (click)="trophies.loadMore()"
+            [attr.aria-label]="trophies.resource.error() ? 'Retry loading trophies' : 'Load more trophies'">
+      {{ trophies.resource.error() ? 'Retry' : trophies.resource.isLoading() ? 'Loading…' : 'Load more' }}
+    </button>
+  }
+</section>

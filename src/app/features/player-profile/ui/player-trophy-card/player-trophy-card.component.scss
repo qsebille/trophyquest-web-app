@@ -2,10 +2,11 @@
 
 .trophy-card {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem;
-  background: $tq-green-lighter;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem .75rem;
+  background: $tq-white;
+  border: 1px solid $tq-blue-light;
   border-radius: .75rem;
 }
 
@@ -18,9 +19,10 @@
 .trophy-details {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: .4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .5fr);
+  align-items: center;
+  gap: .375rem 1rem;
   overflow-wrap: anywhere;
 
   h3 {
@@ -33,10 +35,6 @@
   p {
     margin: 0;
   }
-
-  a {
-    color: $tq-blue-medium;
-  }
 }
 
 .trophy-date {
@@ -48,9 +46,8 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 400px) {
-  .trophy-card {
-    gap: .5rem;
-    padding: .75rem;
+@media (max-width: 640px) {
+  .trophy-details {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

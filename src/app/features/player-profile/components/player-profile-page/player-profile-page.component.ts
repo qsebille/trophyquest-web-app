@@ -1,34 +1,29 @@
 import {Component, effect, inject, input} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
+import {MatTabsModule} from '@angular/material/tabs';
 import {BackgroundService} from '@core/background/background.service';
 import {SpinnerComponent} from '@core/spinner/spinner.component';
 import {PlayerProfileApiService} from '../../api/player-profile-api.service';
-import {PlayerProfileStoreService} from '../../api/player-profile-store.service';
 import {PlayerSummaryComponent} from '../../ui/player-summary/player-summary.component';
-import {PlayerSuiteCardComponent} from '../../ui/player-suite-card/player-suite-card.component';
-import {PlayerTrophyCardComponent} from '../../ui/player-trophy-card/player-trophy-card.component';
+import {PlayerActivityComponent} from '../player-activity/player-activity.component';
+import {PlayerTrophyLogComponent} from '../player-trophy-log/player-trophy-log.component';
 
 @Component({
-  imports: [SpinnerComponent, PlayerSummaryComponent, PlayerSuiteCardComponent, PlayerTrophyCardComponent],
-  providers: [PlayerProfileApiService, PlayerProfileStoreService],
+  imports: [MatTabsModule, SpinnerComponent, PlayerSummaryComponent, PlayerActivityComponent, PlayerTrophyLogComponent],
+  providers: [PlayerProfileApiService],
   templateUrl: './player-profile-page.component.html',
   styleUrl: './player-profile-page.component.scss',
 })
 export class PlayerProfilePageComponent {
-  private readonly store = inject(PlayerProfileStoreService);
+  private readonly api = inject(PlayerProfileApiService);
   private readonly background = inject(BackgroundService);
   readonly playerId = input<string | null>(null);
-  readonly summary = this.store.summary;
-  readonly suites = this.store.suites;
-  readonly trophies = this.store.trophies;
+  readonly summary = this.api.summary(this.playerId);
+  readonly backgroundImage = this.api.background(this.playerId);
 
   constructor() {
     effect(() => {
-      this.store.setPlayerId(this.playerId());
-    });
-    effect(() => {
-      const background = this.store.background;
-      this.background.setBackground(background.hasValue() ? background.value() : null);
+      this.background.setBackground(this.backgroundImage.hasValue() ? this.backgroundImage.value() : null);
     });
   }
 
