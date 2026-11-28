@@ -10,8 +10,11 @@ import {PlayerSummaryResponse} from '@shared/api/dto/player-summary-response';
 import {PlayerSuiteItem} from '../../api/dto/player-suite-item';
 import {PlayerTrophyItem} from '../../api/dto/player-trophy-item';
 
+const pageSize = 20;
+const totalWithNextPage = pageSize + 1;
+
 const summary: PlayerSummaryResponse = {
-  playerId: 'player-1', pseudo: 'Lofrings', avatarUrl: null, nbPlayedSuites: 11,
+  playerId: 'player-1', pseudo: 'Lofrings', avatarUrl: null, nbPlayedSuites: totalWithNextPage,
   nbEarnedBronzeTrophies: 2, nbEarnedSilverTrophies: 3,
   nbEarnedGoldTrophies: 4, nbEarnedPlatinumTrophies: 1,
 };
@@ -39,7 +42,7 @@ describe('PlayerProfilePageComponent', () => {
   };
   const listRequest = (player: string, list: string, page: number) => http.expectOne(request =>
     request.url === `${baseUrl}/${player}/${list}` && request.params.get('page') === `${page}`
-    && request.params.get('size') === '10');
+    && request.params.get('size') === String(pageSize));
   const activePanel = (): HTMLElement => fixture.nativeElement.querySelector(
     '[role="tabpanel"][aria-hidden="false"]');
   const activeTab = (): HTMLElement => fixture.nativeElement.querySelector(
@@ -57,28 +60,28 @@ describe('PlayerProfilePageComponent', () => {
     expect(activeTab().textContent?.trim()).toBe(label);
   };
 
-  async function initialLoad(suiteTotal = 11) {
+  async function initialLoad(suiteTotal = totalWithNextPage) {
     fixture.componentRef.setInput('playerId', 'player-1');
     await render();
     http.expectOne(`${baseUrl}/player-1`).flush(summary);
     http.expectOne(`${baseUrl}/player-1/background`).flush({url: 'player-1-background.png'});
     await render();
     listRequest('player-1', 'suites', 0).flush({
-      content: suiteTotal ? Array.from({length: 10}, (_, i) => suite(i)) : [],
+      content: Array.from({length: Math.min(pageSize, suiteTotal)}, (_, i) => suite(i)),
       total: suiteTotal,
       page: 0,
-      size: 10
+      size: pageSize
     });
     await render();
   }
 
-  async function openTrophyLog(trophyTotal = 11, player = 'player-1') {
+  async function openTrophyLog(trophyTotal = totalWithNextPage, player = 'player-1') {
     await selectTab('Trophy Log');
     listRequest(player, 'trophies', 0).flush({
-      content: trophyTotal ? Array.from({length: 10}, (_, i) => trophy(i)) : [],
+      content: Array.from({length: Math.min(pageSize, trophyTotal)}, (_, i) => trophy(i)),
       total: trophyTotal,
       page: 0,
-      size: 10
+      size: pageSize
     });
     await render();
   }
@@ -102,19 +105,19 @@ describe('PlayerProfilePageComponent', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Lofrings');
     expect(fixture.nativeElement.querySelector('.player-avatar').getAttribute('src')).toBe('/assets/icons/user.svg');
     expect(activeTab().textContent?.trim()).toBe('Activity');
-    expect(cardCount('suite')).toBe(10);
+    expect(cardCount('suite')).toBe(pageSize);
     expect(cardCount('trophy')).toBe(0);
     http.expectNone(request => request.url === `${baseUrl}/player-1/trophies`);
     expect(TestBed.inject(BackgroundService).image()).toEqual({url: 'player-1-background.png'});
 
     await openTrophyLog();
     expect(cardCount('suite')).toBe(0);
-    expect(cardCount('trophy')).toBe(10);
+    expect(cardCount('trophy')).toBe(pageSize);
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Lofrings');
     await selectTab('Activity');
-    expect(cardCount('suite')).toBe(10);
+    expect(cardCount('suite')).toBe(pageSize);
     await selectTab('Trophy Log');
-    expect(cardCount('trophy')).toBe(10);
+    expect(cardCount('trophy')).toBe(pageSize);
   });
 
   it('preserves suites and their in-flight pagination when switching tabs', async () => {
@@ -126,13 +129,13 @@ describe('PlayerProfilePageComponent', () => {
     const request = listRequest('player-1', 'suites', 1);
     await openTrophyLog();
     expect(request.cancelled).toBe(false);
-    request.flush({content: [suite(10)], total: 11, page: 1, size: 10});
+    request.flush({content: [suite(pageSize)], total: totalWithNextPage, page: 1, size: pageSize});
     await render();
-    expect(cardCount('trophy')).toBe(10);
+    expect(cardCount('trophy')).toBe(pageSize);
     expect(button()).not.toBeNull();
 
     await selectTab('Activity');
-    expect(cardTitles('.suite-title')).toEqual(Array.from({length: 11}, (_, i) => `Suite ${i}`));
+    expect(cardTitles('.suite-title')).toEqual(Array.from({length: totalWithNextPage}, (_, i) => `Suite ${i}`));
     expect(button()).toBeNull();
   });
 
@@ -141,31 +144,31 @@ describe('PlayerProfilePageComponent', () => {
     await openTrophyLog();
     button()!.click();
     await render();
-    listRequest('player-1', 'trophies', 1).flush({content: [trophy(10)], total: 11, page: 1, size: 10});
+    listRequest('player-1', 'trophies', 1).flush({content: [trophy(pageSize)], total: totalWithNextPage, page: 1, size: pageSize});
     await render();
     expect(cardTitles('.trophy-group-title')).toEqual(['Suite 0']);
-    expect(cardTitles('.trophy-card h3')).toEqual(Array.from({length: 11}, (_, i) => `Trophy ${i}`));
+    expect(cardTitles('.trophy-card h3')).toEqual(Array.from({length: totalWithNextPage}, (_, i) => `Trophy ${i}`));
     expect(button()).toBeNull();
 
     await selectTab('Activity');
-    expect(cardCount('suite')).toBe(10);
+    expect(cardCount('suite')).toBe(pageSize);
     expect(button()).not.toBeNull();
     await selectTab('Trophy Log');
-    expect(cardCount('trophy')).toBe(11);
+    expect(cardCount('trophy')).toBe(totalWithNextPage);
     expect(button()).toBeNull();
   });
 
   it('groups only adjacent trophies of the same suite and links each group to its suite', async () => {
     await initialLoad();
     await selectTab('Trophy Log');
-    const suiteIds = [0, 0, 1, 1, 0, 0, 0, 0, 0, 0];
+    const suiteIds = [0, 0, 1, 1, ...Array.from({length: pageSize - 4}, () => 0)];
     listRequest('player-1', 'trophies', 0).flush({
       content: suiteIds.map((suiteId, index) => ({
         ...trophy(index), suiteId: `suite-${suiteId}`, suiteTitle: `Suite ${suiteId}`,
       })),
-      total: 11,
+      total: totalWithNextPage,
       page: 0,
-      size: 10,
+      size: pageSize,
     });
     await render();
     expect(cardTitles('.trophy-group-title')).toEqual(['Suite 0', 'Suite 1', 'Suite 0']);
@@ -174,24 +177,24 @@ describe('PlayerProfilePageComponent', () => {
     button()!.click();
     await render();
     listRequest('player-1', 'trophies', 1).flush({
-      content: [{...trophy(10), suiteId: 'suite-2'}],
-      total: 11,
+      content: [{...trophy(pageSize), suiteId: 'suite-2'}],
+      total: totalWithNextPage,
       page: 1,
-      size: 10,
+      size: pageSize,
     });
     await render();
     expect(cardTitles('.trophy-group-title')).toEqual(['Suite 0', 'Suite 1', 'Suite 0', 'Suite 0']);
     expect(Array.from(activePanel().querySelectorAll('.trophy-group'), group =>
       group.querySelectorAll('.trophy-card').length,
-    )).toEqual([2, 2, 6, 1]);
+    )).toEqual([2, 2, pageSize - 4, 1]);
     expect(Array.from(activePanel().querySelectorAll('.trophy-group-title a'), link => link.getAttribute('href')))
       .toEqual([0, 1, 0, 2].map(suiteId => `/suite/suite-${suiteId}?playerId=player-1`));
     expect(activePanel().querySelector('.trophy-card a')).toBeNull();
   });
 
   for (const {tab, list, type, lastItem} of [
-    {tab: 'Activity', list: 'suites', type: 'suite', lastItem: suite(10)},
-    {tab: 'Trophy Log', list: 'trophies', type: 'trophy', lastItem: trophy(10)},
+    {tab: 'Activity', list: 'suites', type: 'suite', lastItem: suite(pageSize)},
+    {tab: 'Trophy Log', list: 'trophies', type: 'trophy', lastItem: trophy(pageSize)},
   ] as const) {
     it(`retains loaded ${list} after an error and retries the same page`, async () => {
       await initialLoad();
@@ -200,14 +203,14 @@ describe('PlayerProfilePageComponent', () => {
       await render();
       listRequest('player-1', list, 1).flush('Unavailable', {status: 503, statusText: 'Unavailable'});
       await render();
-      expect(cardCount(type)).toBe(10);
+      expect(cardCount(type)).toBe(pageSize);
       expect(activePanel().querySelector('[role="alert"]')?.textContent).toContain(`Failed to load ${list}`);
       expect(button()?.textContent).toContain('Retry');
       button()!.click();
       await render();
-      listRequest('player-1', list, 1).flush({content: [lastItem], total: 11, page: 1, size: 10});
+      listRequest('player-1', list, 1).flush({content: [lastItem], total: totalWithNextPage, page: 1, size: pageSize});
       await render();
-      expect(cardCount(type)).toBe(11);
+      expect(cardCount(type)).toBe(totalWithNextPage);
       expect(activePanel().querySelector('[role="alert"]')).toBeNull();
     });
   }
@@ -239,7 +242,7 @@ describe('PlayerProfilePageComponent', () => {
     http.expectOne(`${baseUrl}/player-2/background`).flush({url: 'player-2-background.png'});
     http.expectOne(`${baseUrl}/player-2`).flush({...summary, playerId: 'player-2', pseudo: 'Another player'});
     await render();
-    listRequest('player-2', 'suites', 0).flush({content: [suite(20)], total: 1, page: 0, size: 10});
+    listRequest('player-2', 'suites', 0).flush({content: [suite(20)], total: 1, page: 0, size: pageSize});
     await render();
     expect(activeTab().textContent?.trim()).toBe('Activity');
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Another player');
