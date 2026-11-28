@@ -1,0 +1,33 @@
+@use 'styles/variables/colors' as *;
+
+.profile-action {
+  align-self: center;
+  padding: .6rem 1.5rem;
+  border: 1px solid $tq-blue-medium;
+  border-radius: .5rem;
+  background: $tq-blue-medium;
+  color: $tq-white;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $tq-blue-dark;
+  }
+
+  &:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $tq-blue-light;
+    outline-offset: 3px;
+  }
+}
+
+.profile-error {
+  padding: 1rem;
+  border-radius: .5rem;
+  background: $tq-red-lighter;
+  color: $tq-red-dark;
+  margin: 0;
+}

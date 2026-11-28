@@ -1,0 +1,21 @@
+<section class="profile-section" aria-label="Played suites" [attr.aria-busy]="suites.resource.isLoading()">
+  <div class="profile-list">
+    @for (suite of suites.items(); track suite.suiteId) {
+      <tq-player-suite-card [suite]="suite" [playerId]="playerId()"/>
+    }
+  </div>
+  @if (suites.resource.isLoading()) {
+    <tq-spinner/>
+  } @else if (suites.resource.error()) {
+    <p class="profile-error" role="alert">Failed to load suites. Please try again.</p>
+  } @else if (suites.items().length === 0) {
+    <p class="profile-empty">No played suites yet.</p>
+  }
+  @if (suites.hasMore() || suites.resource.error()) {
+    <button class="profile-action" type="button" [disabled]="suites.resource.isLoading()"
+            (click)="suites.loadMore()"
+            [attr.aria-label]="suites.resource.error() ? 'Retry loading suites' : 'Load more suites'">
+      {{ suites.resource.error() ? 'Retry' : suites.resource.isLoading() ? 'Loading…' : 'Load more' }}
+    </button>
+  }
+</section>

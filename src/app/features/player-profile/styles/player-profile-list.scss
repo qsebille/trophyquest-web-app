@@ -1,0 +1,28 @@
+@use 'profile-feedback';
+@use 'styles/variables/colors' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.profile-section {
+  padding: clamp(.625rem, 2vw, 1rem);
+  display: grid;
+  gap: .625rem;
+}
+
+.profile-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+
+.profile-action {
+  justify-self: center;
+}
+
+.profile-empty {
+  color: $tq-gray-medium;
+  margin: 0;
+}

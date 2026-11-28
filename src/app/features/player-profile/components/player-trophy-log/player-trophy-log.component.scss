@@ -1,0 +1,16 @@
+@use 'styles/variables/colors' as *;
+
+.trophy-group + .trophy-group {
+  margin-top: .5rem;
+}
+
+.trophy-group-title {
+  margin: 0 0 .5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+
+  a {
+    color: $tq-blue-medium;
+  }
+}
