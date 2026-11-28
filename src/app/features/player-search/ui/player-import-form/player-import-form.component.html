@@ -1,0 +1,27 @@
+<form class="import-form" (submit)="submit($event)">
+  <label for="player-online-id">PSN Online ID</label>
+  <div class="import-controls">
+    <input id="player-online-id" #onlineIdInput
+           type="text" required pattern="\s*[A-Za-z][A-Za-z0-9_\-]{2,31}\s*"
+           autocomplete="off" autocapitalize="off" spellcheck="false"
+           [value]="onlineId()" [disabled]="busy()"
+           (input)="onlineId.set(onlineIdInput.value)"/>
+    <button type="submit" [disabled]="busy()">
+      {{ error() ? 'Retry' : 'Add player' }}
+    </button>
+  </div>
+  @if (busy()) {
+    <p role="status">Importing the player from PlayStation Network…</p>
+  }
+  @if (error(); as message) {
+    <p role="alert">{{ message }}</p>
+  }
+  @if (result(); as importResult) {
+    @if (importResult.playerId; as playerId) {
+      <p role="status">
+        {{ importResult.status === 'ALREADY_EXISTS' ? 'This player is already on TrophyQuest.' : 'Player added.' }}
+        <a [routerLink]="['/player', playerId]">View profile</a>
+      </p>
+    }
+  }
+</form>
