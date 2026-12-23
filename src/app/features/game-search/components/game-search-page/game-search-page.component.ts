@@ -1,12 +1,13 @@
 import {Component, DestroyRef, effect, inject, input} from '@angular/core';
 import {GameSearchStoreService} from '../../api/game-search-store.service';
 import {GameSearchCardComponent} from '@game-search/ui/game-search-card/game-search-card.component';
-import {debounceTime, distinctUntilChanged, Subject} from 'rxjs';
+import {debounceTime, Subject} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {BackgroundService} from '@core/background/background.service';
 import {Router} from '@angular/router';
 
 @Component({
+  providers: [GameSearchStoreService],
   imports: [
     GameSearchCardComponent
   ],
@@ -40,11 +41,9 @@ export class GameSearchPageComponent {
 
     this.searchQueryChanges.pipe(
       debounceTime(400),
-      distinctUntilChanged(),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(query => {
-      this.router.navigate([], {queryParams: {query}, queryParamsHandling: 'merge', replaceUrl: true});
-      this.store.setQuery(query)
+      this.router.navigate([], {queryParams: {query: query || null}, queryParamsHandling: 'merge', replaceUrl: true});
     });
   }
 

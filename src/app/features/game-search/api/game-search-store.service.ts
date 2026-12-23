@@ -7,7 +7,7 @@ export class GameSearchStoreService {
   private readonly api = inject(GameSearchApiService);
 
   private readonly _size = signal<number>(20);
-  private readonly query = signal<string | null>(null);
+  private readonly query = signal<string | null | undefined>(undefined);
   private readonly page = signal<number>(0);
   private readonly _loadedGames = signal<GameSearchItem[]>([]);
 
@@ -18,7 +18,7 @@ export class GameSearchStoreService {
 
   constructor() {
     effect(() => {
-      const response = this.games.value()
+      const response = this.games.hasValue() ? this.games.value() : undefined;
       if (!response || response.page !== this.page()) {
         return;
       }
@@ -31,6 +31,7 @@ export class GameSearchStoreService {
   setQuery(query: string | null) {
     if (this.query() !== query) {
       this.query.set(query);
+      this._loadedGames.set([]);
       this.page.set(0);
     }
   }

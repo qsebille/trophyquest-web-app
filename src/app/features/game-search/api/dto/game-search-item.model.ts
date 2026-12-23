@@ -1,7 +1,7 @@
 export interface GameSearchItem {
   gameId: string
   title: string
-  coverUrl: string
+  coverUrl: string | null
   platforms: string[]
   nbPlatinumTrophies: number
   nbGoldTrophies: number
