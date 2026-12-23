@@ -9,15 +9,19 @@ import {GameSearchItem} from '@game-search/api/dto/game-search-item.model';
 export class GameSearchApiService {
   private readonly apiUrl = `${environment.apiUrl}/game/search`;
 
-  games(query: () => string | null,
+  games(query: () => string | null | undefined,
         page: () => number,
         size: () => number) {
     return httpResource<Pagination<GameSearchItem>>(() => {
+      const search = query();
+      if (search === undefined) {
+        return undefined;
+      }
       let params = new HttpParams();
       params = params.set('page', page());
       params = params.set('size', size());
-      if (query() !== null) {
-        params = params.set('query', query() ?? '');
+      if (search !== null) {
+        params = params.set('query', search);
       }
       return {url: this.apiUrl, params};
     });

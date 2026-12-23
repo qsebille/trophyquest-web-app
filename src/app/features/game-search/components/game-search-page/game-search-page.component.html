@@ -12,7 +12,7 @@
     @for (game of loadedGames(); track game; let i = $index) {
       <tq-game-search-card [game]="game"
                            class="search-result"
-                           [style.animation-delay.ms]="200 + (i % size()) * 100"
+                           [style.animation-delay.ms]="20 + (i % size()) * 10"
                            animate.enter="block-enter"/>
     }
   </div>
