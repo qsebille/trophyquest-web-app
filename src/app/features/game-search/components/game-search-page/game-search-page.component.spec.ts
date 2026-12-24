@@ -30,9 +30,11 @@ describe('GameSearchPageComponent', () => {
     const request = http.expectOne(req => req.url.endsWith('/game/search'));
     expect(request.request.params.get('query')).toBe(query);
     expect(request.request.params.get('page')).toBe('0');
-    request.flush({page: 0, total: 1, size: 20, content: [
-      {gameId: '1', title, coverUrl: null},
-    ]});
+    request.flush({
+      page: 0, total: 1, size: 20, content: [
+        {gameId: '1', title, coverUrl: null},
+      ]
+    });
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('.title')?.textContent).toBe(title);
@@ -43,6 +45,20 @@ describe('GameSearchPageComponent', () => {
     http.expectOne(req => req.url.endsWith('/game/search/background')).flush({url: null});
     return harness.routeNativeElement!.querySelector('input')!;
   }
+
+  it('retries the same search after a server error', async () => {
+    await open('/game-search?query=ray');
+    http.expectOne(req => req.url.endsWith('/game/search'))
+      .flush(null, {status: 500, statusText: 'Internal Server Error'});
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
+    page.querySelector('button')!.click();
+    harness.detectChanges();
+    await respond('ray', 'Rayman');
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+  });
 
   it('loads games on entry and searches on input without Enter', async () => {
     const input = await open('/game-search');

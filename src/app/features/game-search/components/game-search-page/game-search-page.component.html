@@ -17,7 +17,12 @@
     }
   </div>
 
-  @if (games.hasValue()) {
+  @if (games.error()) {
+    <div class="search-pagination">
+      <p role="alert">Could not load games.</p>
+      <button type="button" class="load-more-button" (click)="games.reload()">Try again</button>
+    </div>
+  } @else if (games.hasValue()) {
     @if (loadedGames().length < games.value().total) {
       <div class="search-pagination">
         <button type="button" class="load-more-button"
